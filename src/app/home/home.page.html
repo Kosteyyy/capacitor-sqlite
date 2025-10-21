@@ -14,7 +14,9 @@
   </ion-header>
 
   <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
+    <strong>Давай испытаем базу данных</strong>
+    <ion-button (click)="addUser()">Добавь пользователя</ion-button>
+    <h2>А вот и наши пользователи:    </h2>
+    <pre>{{users | json}}</pre>
   </div>
 </ion-content>
