@@ -1,106 +1,115 @@
 // src/app/services/database.service.ts
 import { Injectable } from '@angular/core';
+import { Platform } from '@ionic/angular';
 import { Capacitor } from '@capacitor/core';
 import { CapacitorSQLite, SQLiteConnection, SQLiteDBConnection } from '@capacitor-community/sqlite';
+import { DataSource, Repository, ObjectType, ObjectLiteral } from 'typeorm';
+import { User } from '../entities/user.entity';
+import { Order } from '../entities/order.entity';
 
 @Injectable({
   providedIn: 'root'
 })
 export class DatabaseService {
+  private dataSource: DataSource;
   private sqlite: SQLiteConnection;
-  private db: SQLiteDBConnection | null = null;
-  private readonly DB_NAME = 'myapp.db';
-  private readonly DB_VERSION = 1;
+  private db: SQLiteDBConnection;
+  private isInitialized = false;
 
-  constructor() {
-    this.sqlite = new SQLiteConnection(CapacitorSQLite);
+  constructor(private platform: Platform) {
+    this.initializeDataSource();
+  }
+
+  private initializeDataSource() {
+    this.dataSource = new DataSource({
+      type: 'capacitor',
+      driver: CapacitorSQLite,
+      database: 'myapp.db',
+      mode: 'no-encryption',
+      version: 1,
+      synchronize: true,
+      entities: [User, Order],
+      logging: ['error'],
+      extra: {
+        // Дополнительные опции
+      }
+    });
   }
 
   async initializeDatabase(): Promise<void> {
+    if (this.isInitialized) {
+      return;
+    }
+
     try {
-      // Проверяем доступность SQLite
-      if (Capacitor.getPlatform() === 'web') {
-        // Для веб-версии можно использовать альтернативное хранилище
-        console.log('SQLite не доступен в браузере');
-        return;
+      // Ждем готовности платформы
+      await this.platform.ready();
+
+      // Инициализируем SQLite вручную
+      await this.initializeSQLite();
+
+      // Затем инициализируем TypeORM DataSource
+      if (!this.dataSource.isInitialized) {
+        await this.dataSource.initialize();
       }
 
-      // Открываем или создаем базу данных
+      this.isInitialized = true;
+      console.log('TypeORM DataSource инициализирован');
+
+    } catch (error) {
+      console.error('Ошибка инициализации TypeORM DataSource:', error);
+      throw error;
+    }
+  }
+
+  private async initializeSQLite(): Promise<void> {
+    try {
+      this.sqlite = new SQLiteConnection(CapacitorSQLite);
+
+      // Создаем соединение с базой данных
       this.db = await this.sqlite.createConnection(
-        this.DB_NAME,
+        'myapp.db',
         false,
         'no-encryption',
-        this.DB_VERSION,
+        1,
         false
       );
 
+      // Открываем базу данных
       await this.db.open();
 
-      // Создаем таблицы
-      await this.createTables();
-      
-      console.log('База данных инициализирована');
+      console.log('SQLite база данных открыта');
+
     } catch (error) {
-      console.error('Ошибка инициализации базы данных:', error);
+      console.error('Ошибка инициализации SQLite:', error);
+      throw error;
     }
   }
 
-  private async createTables(): Promise<void> {
-    const createUserTable = `
-      CREATE TABLE IF NOT EXISTS users (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        email TEXT NOT NULL,
-        sync_status INTEGER DEFAULT 0, -- 0 = не синхронизирован, 1 = синхронизирован
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-    `;
+  getRepository<T extends ObjectLiteral>(entity: ObjectType<T>): Repository<T> {
+    if (!this.isInitialized) {
+      throw new Error('DataSource не инициализирован');
+    }
+    return this.dataSource.getRepository(entity);
+  }
 
-    const createOrdersTable = `
-      CREATE TABLE IF NOT EXISTS orders (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER,
-        product_name TEXT NOT NULL,
-        quantity INTEGER,
-        price REAL,
-        sync_status INTEGER DEFAULT 0,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (user_id) REFERENCES users (id)
-      );
-    `;
-
+  async closeConnection(): Promise<void> {
+    if (this.dataSource.isInitialized) {
+      await this.dataSource.destroy();
+      this.isInitialized = false;
+    }
     if (this.db) {
-      await this.db.execute(createUserTable);
-      await this.db.execute(createOrdersTable);
+      await this.sqlite.closeConnection('myapp.db', false);
+      this.isInitialized = false;
+      console.log('База данных закрыта');
     }
   }
 
-  // Пример метода для добавления данных
-  async addUser(user: { name: string; email: string }): Promise<any> {
-    if (!this.db) {
-      throw new Error('База данных не инициализирована');
-    }
-
-    const query = `INSERT INTO users (name, email) VALUES (?, ?)`;
-    const result = await this.db.run(query, [user.name, user.email]);
-    return result;
+  get userRepository(): Repository<User> {
+    return this.getRepository(User);
   }
 
-  // Пример метода для получения данных
-  async getUsers(): Promise<any[]> {
-    if (!this.db) {
-      throw new Error('База данных не инициализирована');
-    }
-
-    const query = `SELECT * FROM users`;
-    const result = await this.db.query(query);
-    return result.values || [];
-  }
-
-  // Закрытие соединения
-  async closeDatabase(): Promise<void> {
-    if (this.db) {
-      await this.sqlite.closeConnection(this.DB_NAME, false);
-    }
+  get orderRepository(): Repository<Order> {
+    return this.getRepository(Order);
   }
 }
