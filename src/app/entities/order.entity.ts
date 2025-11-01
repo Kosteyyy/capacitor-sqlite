@@ -6,12 +6,12 @@ export class Order {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @Column()
+  @Column({ name: 'user_id' })
   userId!: number;
 
-  @Column('decimal', { precision: 10, scale: 2 })
+  @Column('decimal', { name: 'total_amount', precision: 10, scale: 2 })
   totalAmount!: number;
-
+  
   @Column()
   status!: string; // pending, completed, cancelled
 
@@ -19,6 +19,6 @@ export class Order {
   createdAt!: Date;
 
   @ManyToOne(() => User, user => user.orders)
-  @JoinColumn({ name: 'userId' })
-  user!: User;
+  @JoinColumn({ name: 'user_id' })
+  user?: User;
 }

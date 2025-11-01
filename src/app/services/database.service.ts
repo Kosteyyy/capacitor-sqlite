@@ -45,43 +45,43 @@ export class DatabaseService {
       // }
 
       // Проверяем существование БД
-      const checkConnection = await CapacitorSQLite.checkConnectionsConsistency({
-        dbNames: [this.dbName],
-        openModes: ['RW']
-      });
+      // const checkConnection = await CapacitorSQLite.checkConnectionsConsistency({
+      //   dbNames: [this.dbName],
+      //   openModes: ['RW']
+      // });
 
-      let isConnection = false;
-      if (checkConnection.result) {
-        const connResult = await CapacitorSQLite.isDBOpen({
-          database: this.dbName,
-          readonly: false
-        });
-        isConnection = connResult.result as boolean; 
-      }
+      // let isConnection = false;
+      // if (checkConnection.result) {
+      //   const connResult = await CapacitorSQLite.isDBOpen({
+      //     database: this.dbName,
+      //     readonly: false
+      //   });
+      //   isConnection = connResult.result as boolean; 
+      // }
 
-      if (isConnection) {
-        // Получаем существующее подключение
-        this.db = await this.sqlite.retrieveConnection(this.dbName, false);
-      } else {
-        // Создаем новое подключение
-        console.log("🚀 ~ DatabaseService ~ initializeDatabase ~ isConnection:", isConnection)
-        this.db = await this.sqlite.createConnection(
-          this.dbName,
-          false,
-          'no-encryption',
-          1,
-          false
-        );
-      }
+      // if (isConnection) {
+      //   // Получаем существующее подключение
+      //   this.db = await this.sqlite.retrieveConnection(this.dbName, false);
+      // } else {
+      //   // Создаем новое подключение
+      //   console.log("🚀 ~ DatabaseService ~ initializeDatabase ~ isConnection:", isConnection)
+      //   this.db = await this.sqlite.createConnection(
+      //     this.dbName,
+      //     false,
+      //     'no-encryption',
+      //     1,
+      //     false
+      //   );
+      // }
 
-      // Открываем БД
-      const open = await this.db.open();
-      console.log("🚀 ~ DatabaseService ~ initializeDatabase ~ open:", open);
+      // // Открываем БД
+      // const open = await this.db.open();
+      // console.log("🚀 ~ DatabaseService ~ initializeDatabase ~ open:", open);
 
       // Инициализация TypeORM DataSource с миграциями
       this.dataSource = new DataSource({
         type: 'capacitor',
-        driver: this.db,
+        driver: this.sqlite,
         database: this.dbName,
         entities: [User, Order],
         migrations: [
