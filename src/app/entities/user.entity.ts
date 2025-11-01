@@ -1,24 +1,23 @@
-// src/app/entities/user.entity.ts
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, OneToMany } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
 import { Order } from './order.entity';
 
 @Entity('users')
 export class User {
   @PrimaryGeneratedColumn()
-  id: number;
+  id!: number;
 
   @Column()
-  name: string;
+  name!: string;
 
-  @Column()
-  email: string;
+  @Column({ unique: true })
+  email!: string;
 
-  @Column({ default: 0 })
-  sync_status: number;
+  @Column({ nullable: true })
+  phone?: string;
 
-  @CreateDateColumn()
-  created_at: Date;
+  @Column({ default: () => "datetime('now')" })
+  createdAt!: Date;
 
   @OneToMany(() => Order, order => order.user)
-  orders: Order[];
+  orders!: Order[];
 }

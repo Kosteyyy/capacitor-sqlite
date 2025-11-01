@@ -1,26 +1,20 @@
-// src/app/database/database.config.ts
-import { DataSourceOptions } from 'typeorm';
-import { User } from '../entities/user.entity';
-import { Order } from '../entities/order.entity';
+// import { DataSource } from 'typeorm';
+// import { CapacitorSQLite, } from '@capacitor-community/sqlite';
+// import { Order } from '../entities/order.entity';
+// import { User } from '../entities/user.entity';
+// import { InitialSetup1700000000000 } from '../migrations/1700000000000-InitialSetup';
 
-export const databaseConfig: DataSourceOptions = {
-  type: 'cordova',
-  database: 'myapp.db',
-  location: 'default',
-  logging: ['error', 'query', 'schema'],
-  synchronize: true, // В продакшене использовать миграции вместо true
-  
-  // Явно указываем сущности
-  entities: [User, Order],
-  
-  // Для миграций
-  migrations: ['src/app/migrations/*{.ts,.js}'],
-  migrationsTableName: 'migrations',
-  
-  // Дополнительные опции
-  extra: {
-    // Опции для cordova
-    // poolSize: 10,
-    // connectionLimit: 10
-  }
-};
+// export const AppDataSource = new DataSource({
+//   type: 'capacitor',
+//   driver: CapacitorSQLite,
+//   database: 'myapp.db',
+//   name: 'myapp.db',
+//   mode: 'no-encryption',
+//   version: 1,
+//   logging: ['error', 'query'],
+//   synchronize: false, // Используем миграции вместо synchronize
+//   migrationsRun: true,
+//  entities: [User, Order
+//  ],
+//   migrations: [InitialSetup1700000000000],
+// });

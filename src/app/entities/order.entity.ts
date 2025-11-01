@@ -1,31 +1,24 @@
-// src/app/entities/order.entity.ts
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { User } from './user.entity';
 
 @Entity('orders')
 export class Order {
   @PrimaryGeneratedColumn()
-  id: number;
+  id!: number;
 
   @Column()
-  user_id: number;
+  userId!: number;
+
+  @Column('decimal', { precision: 10, scale: 2 })
+  totalAmount!: number;
 
   @Column()
-  product_name: string;
+  status!: string; // pending, completed, cancelled
 
-  @Column()
-  quantity: number;
-
-  @Column('decimal')
-  price: number;
-
-  @Column({ default: 0 })
-  sync_status: number;
-
-  @CreateDateColumn()
-  created_at: Date;
+  @Column({ default: () => "datetime('now')" })
+  createdAt!: Date;
 
   @ManyToOne(() => User, user => user.orders)
-  @JoinColumn({ name: 'user_id' })
-  user: User;
+  @JoinColumn({ name: 'userId' })
+  user!: User;
 }
